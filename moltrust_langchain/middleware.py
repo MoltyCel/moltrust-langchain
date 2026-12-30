@@ -53,6 +53,10 @@ class MolTrustMiddleware(AgentMiddleware):
         did_key: Key to read a DID from tool-call args / runtime context.
         pass_without_did: Allow calls with no resolvable DID (default True).
         check_model / check_tools: Toggle each hook independently.
+        fail_open: If True, a failed lookup allows the call. Default False, or
+            the ``MOLTRUST_FAIL_OPEN`` env var.
+        cache_ttl: Seconds a score is reused without a new lookup.
+        cache_stale_grace: Seconds a score may still decide when the lookup fails.
     """
 
     def __init__(
@@ -68,6 +72,9 @@ class MolTrustMiddleware(AgentMiddleware):
         pass_without_did: bool = True,
         check_model: bool = True,
         check_tools: bool = True,
+        fail_open: Optional[bool] = None,
+        cache_ttl: float = 60.0,
+        cache_stale_grace: float = 300.0,
     ):
         super().__init__()
         self.policy = TrustPolicy(
@@ -76,6 +83,9 @@ class MolTrustMiddleware(AgentMiddleware):
             client=client,
             api_key=api_key,
             pass_without_did=pass_without_did,
+            fail_open=fail_open,
+            cache_ttl=cache_ttl,
+            cache_stale_grace=cache_stale_grace,
         )
         self.agent_did = agent_did
         self.agent_did_map = dict(agent_did_map or {})

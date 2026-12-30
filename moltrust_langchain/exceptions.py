@@ -6,7 +6,7 @@ class MolTrustLangChainError(Exception):
 
 
 class AgentNotRegistered(MolTrustLangChainError):
-    """The DID has no MolTrust registration / trust record (HTTP 404)."""
+    """The registry has no trust record for this DID, or refuses the DID."""
 
     def __init__(self, did: str):
         self.did = did

@@ -10,6 +10,7 @@ python agent_check.py
 It needs Python 3.11 or later. A scripted model makes the tool calls, so you need no model key. The scores come from api.moltrust.ch, without an account:
 
 ```
+MolTrust BLOCK did=did:moltrust:0000000000000000 (withheld, score=None)
 did:moltrust:d34ed796a4dc4698
   success: answer from did:moltrust:d34ed796a4dc4698
 did:moltrust:0000000000000000

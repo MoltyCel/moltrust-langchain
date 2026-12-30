@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — 2026-08-31
+## 0.2.0
 
 ### Changed — behaviour, not API (read before upgrading)
 
@@ -11,9 +11,13 @@ let the call through. A gate that opens when the registry is unreachable does
 not gate anything, so the default is now to deny with
 `lookup_error_failclosed`.
 
-Nothing in the signature changed and no call site has to be touched. What
-changes is what happens during an outage: previously every agent passed, now
-every agent is refused unless one of the two release valves applies.
+No call site has to be touched. `action="warn"` and `"log"` still let every call
+through. What changes is what happens during an outage: previously every agent
+passed, now every agent is refused unless one of the two release valves applies.
+
+**A score counts only for the DID that was asked for.** The DID is encoded in the
+request, and an answer that names a different DID is refused. So is a DID the
+registry rejects as malformed. `fail_open` does not apply to either.
 
 **Two release valves.**
 
@@ -27,11 +31,12 @@ every agent is refused unless one of the two release valves applies.
 2. Per-integration opt-out:
 
    ```python
-   TrustPolicy(..., fail_open=True)
+   MolTrustMiddleware(..., fail_open=True)
    ```
 
    or, without a code change, `MOLTRUST_FAIL_OPEN=1` in the environment. The
-   explicit argument wins over the environment variable.
+   explicit argument wins over the environment variable. `cache_ttl` and
+   `cache_stale_grace` are arguments of `MolTrustMiddleware`, too.
 
 ### Migration
 

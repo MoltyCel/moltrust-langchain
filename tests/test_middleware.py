@@ -114,23 +114,23 @@ class FakeResponse:
 @mock.patch("moltrust_langchain.client.requests.get")
 def test_client_keyless_sends_no_api_key(mget, monkeypatch):
     monkeypatch.delenv("MOLTRUST_API_KEY", raising=False)
-    mget.return_value = FakeResponse(200, {"trust_score": 70, "withheld": False})
+    mget.return_value = FakeResponse(200, {"did": DID, "trust_score": 70, "withheld": False})
     assert TrustClient().get_trust_score(DID) == 70.0
     args, kwargs = mget.call_args
-    assert args[0].endswith(f"/skill/trust-score/{DID}")
+    assert args[0].endswith("/skill/trust-score/did%3Amoltrust%3A0123456789abcdef")
     assert "X-API-Key" not in kwargs["headers"]  # Tier-1 keyless
 
 
 @mock.patch("moltrust_langchain.client.requests.get")
 def test_client_with_key_sends_header(mget):
-    mget.return_value = FakeResponse(200, {"trust_score": 70, "withheld": False})
+    mget.return_value = FakeResponse(200, {"did": DID, "trust_score": 70, "withheld": False})
     TrustClient(api_key="mt_test").get_trust_score(DID)
     assert mget.call_args.kwargs["headers"]["X-API-Key"] == "mt_test"
 
 
 @mock.patch("moltrust_langchain.client.requests.get")
 def test_client_withheld_returns_none(mget):
-    mget.return_value = FakeResponse(200, {"trust_score": None, "withheld": True})
+    mget.return_value = FakeResponse(200, {"did": DID, "trust_score": None, "withheld": True})
     assert TrustClient(api_key="k").get_trust_score(DID) is None
 
 
@@ -198,7 +198,7 @@ def test_middleware_wrap_tool_call_blocks_with_toolmessage():
 @mock.patch("moltrust_langchain.client.requests.get")
 def test_client_sends_branded_user_agent_keyless(mget, monkeypatch):
     monkeypatch.delenv("MOLTRUST_API_KEY", raising=False)
-    mget.return_value = FakeResponse(200, {"trust_score": 70, "withheld": False})
+    mget.return_value = FakeResponse(200, {"did": DID, "trust_score": 70, "withheld": False})
     TrustClient().get_trust_score(DID)
     from moltrust_langchain import __version__
     assert mget.call_args.kwargs["headers"]["User-Agent"] == f"moltrust-langchain/{__version__}"
@@ -206,7 +206,7 @@ def test_client_sends_branded_user_agent_keyless(mget, monkeypatch):
 
 @mock.patch("moltrust_langchain.client.requests.get")
 def test_client_sends_branded_user_agent_with_key(mget):
-    mget.return_value = FakeResponse(200, {"trust_score": 70, "withheld": False})
+    mget.return_value = FakeResponse(200, {"did": DID, "trust_score": 70, "withheld": False})
     TrustClient(api_key="mt_test").get_trust_score(DID)
     from moltrust_langchain import __version__
     h = mget.call_args.kwargs["headers"]

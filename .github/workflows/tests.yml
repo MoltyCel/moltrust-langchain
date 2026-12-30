@@ -1,0 +1,31 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    name: built wheel, Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -q build twine pytest
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - run: python -m pip install -q dist/*.whl
+      # The pytest command, unlike "python -m pytest", keeps the checkout off sys.path:
+      # the tests import the installed wheel.
+      - run: pytest -q tests

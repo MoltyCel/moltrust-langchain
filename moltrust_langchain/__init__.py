@@ -10,7 +10,7 @@
 logic / HTTP client) can be imported and unit-tested without langchain present.
 """
 
-__version__ = "0.1.2"
+__version__ = "0.2.0"
 
 from .exceptions import (
     MolTrustLangChainError,

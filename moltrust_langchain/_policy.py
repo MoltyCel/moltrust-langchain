@@ -93,10 +93,8 @@ class TrustPolicy:
                     "MolTrust: lookup failed for %s (%s); allowing (fail_open)", did, exc
                 )
                 return Decision(False, None, "lookup_error_failopen", did)
-            logger.warning(
-                "MolTrust: lookup failed for %s (%s); blocking (fail_closed)", did, exc
-            )
-            return Decision(True, None, "lookup_error_failclosed", did)
+            logger.warning("MolTrust: lookup failed for %s (%s)", did, exc)
+            return self._deny(did, None, "lookup_error_failclosed")
 
         self._cache.put(did, score)
 

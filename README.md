@@ -78,6 +78,9 @@ MolTrustMiddleware(
     did_key="did",              # DID key in tool-call args / runtime context
     pass_without_did=True,       # allow calls with no resolvable DID
     check_model=True, check_tools=True,
+    fail_open=False,             # True: allow calls when the lookup fails
+    cache_ttl=60,                # seconds a score is reused without a new lookup
+    cache_stale_grace=300,       # seconds a score may still decide in an outage
 )
 ```
 
@@ -89,15 +92,18 @@ identity). MolTrust verifies **behavioral trust** — *is this agent trustworthy
 based on verifiable history*. **Complementary, not competing**: AGT bounds
 authority; MolTrust decides who has earned it.
 
-## Honest limitations (0.1.0)
+## Honest limitations
 
 - LangChain agents have no MolTrust DID by default — supply `agent_did` (for the
   self-check) and/or a `did` in tool-call args or `agent_did_map` (for targets).
 - A **withheld** score (registered agent, too few endorsements → API returns
   `trust_score: null`) is treated like an unregistered agent: fail-closed in
   `block`, fail-open in `warn`/`log`.
-- On a registry/transport error the middleware **fails open** (logs, allows) so a
-  MolTrust hiccup never breaks your agent.
+- If the registry cannot be reached, a score up to `cache_stale_grace` seconds
+  old still decides. Without one, `action="block"` **blocks the call**;
+  `warn` and `log` report it and let it through. `fail_open=True`, or
+  `MOLTRUST_FAIL_OPEN=1` in the environment, allows calls during an outage.
+  A DID that the registry does not know or refuses stays blocked.
 - Synchronous hooks only. For fully async agents (`ainvoke`/`astream`), async
   `abefore_model`/`awrap_tool_call` are a follow-up.
 

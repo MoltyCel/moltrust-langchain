@@ -27,6 +27,9 @@ from . import __version__
 
 DEFAULT_BASE_URL = "https://api.moltrust.ch"
 
+# 4xx answers about the caller or the moment. Every other 4xx is about the DID.
+_NOT_ABOUT_THE_DID = {401, 403, 407, 408, 425, 429}
+
 
 class TrustClient:
     """Fetch a DID's MolTrust trust score (0-100) via ``/skill/trust-score/{did}``.
@@ -57,7 +60,8 @@ class TrustClient:
         ``trust_score == null`` (a registered agent with no score yet).
 
         Raises:
-            AgentNotRegistered: the DID is unknown to the registry (HTTP 404).
+            AgentNotRegistered: the registry does not know the DID or refuses it
+                (404, 400 and other 4xx), or answers for a different DID.
             MolTrustLangChainError: on any other HTTP / transport error.
         """
         url = f"{self._base_url}/skill/trust-score/{quote(did, safe='')}"
@@ -69,7 +73,7 @@ class TrustClient:
         except requests.RequestException as exc:
             raise MolTrustLangChainError(f"MolTrust request failed for {did}: {exc}") from exc
 
-        if resp.status_code == 404:
+        if 400 <= resp.status_code < 500 and resp.status_code not in _NOT_ABOUT_THE_DID:
             raise AgentNotRegistered(did)
         if resp.status_code >= 400:
             raise MolTrustLangChainError(f"MolTrust returned HTTP {resp.status_code} for {did}")
@@ -78,6 +82,11 @@ class TrustClient:
             data = resp.json()
         except ValueError as exc:
             raise MolTrustLangChainError(f"MolTrust returned non-JSON for {did}") from exc
+
+        if not isinstance(data, dict):
+            raise MolTrustLangChainError(f"MolTrust returned no JSON object for {did}")
+        if data.get("did") != did:
+            raise AgentNotRegistered(did)  # a score counts only for the DID it names
 
         if data.get("withheld") or data.get("trust_score") is None:
             return None

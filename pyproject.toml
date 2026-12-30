@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "moltrust-langchain"
 version = "0.2.0"
-description = "MolTrust trust verification middleware for LangChain 1.x"
+description = "LangChain middleware that blocks tool calls to AI agents with a low or missing trust score"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 license-files = []
 authors = [{ name = "Lars Kersten Kroehl", email = "kersten.kroehl@cryptokri.ch" }]
-keywords = ["langchain", "moltrust", "agent", "trust", "middleware", "ai-agents", "guardrail"]
+keywords = ["langchain", "langchain-middleware", "middleware", "guardrail", "ai-agents", "agent", "agent-verification", "agent-identity", "agent-trust", "trust-score", "did", "trust", "moltrust"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",

@@ -1,33 +1,23 @@
-# moltrust-langchain
+# moltrust-langchain: keep your LangChain agent away from untrusted agents
 
-**Add trust verification to LangChain 1.x agents in one line.**
-
-`moltrust-langchain` plugs into LangChain 1.x's `AgentMiddleware` hook system to
-check **MolTrust trust scores** before an agent reasons and before it calls out
-to other agents/tools. Below-threshold agents are blocked (or warned/logged).
-
-## Install
+Before a tool call reaches another AI agent, the middleware looks up that agent's trust score and blocks the call if it is too low or unknown.
 
 ```bash
 pip install moltrust-langchain
 ```
 
-## Usage
-
 ```python
-from langchain.agents import create_agent
+from types import SimpleNamespace
 from moltrust_langchain import MolTrustMiddleware
 
-agent = create_agent(
-    model="anthropic:claude-sonnet-4-6",
-    tools=[...],
-    middleware=[MolTrustMiddleware(min_score=60)],
-)
+guard = MolTrustMiddleware(min_score=60)
+
+# LangChain makes this call for you; here it is made by hand so you see the block.
+call = SimpleNamespace(tool_call={"name": "ask_agent", "id": "1", "args": {"did": "did:moltrust:0000000000000000"}})
+print(guard.wrap_tool_call(call, lambda request: "tool ran").content)
 ```
 
-> This example matches the real `langchain.agents.create_agent` signature
-> (`middleware: Sequence[AgentMiddleware] = ()`), verified against
-> **langchain 1.3.11**.
+In your agent: `create_agent(model=..., tools=[...], middleware=[MolTrustMiddleware(min_score=60)])`. Calls that carry no DID pass (`pass_without_did=False` blocks them). From 0.2.0 on, a call is also blocked when the registry cannot be reached.
 
 ## Usage tiers
 

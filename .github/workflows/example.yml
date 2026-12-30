@@ -1,0 +1,32 @@
+# Runs examples/agent-check with the packages from PyPI, as a reader would. Weekly as well,
+# because a new LangChain release can break the example without a commit here.
+name: Example
+
+on:
+  push:
+    branches: [main]
+    paths: &paths [examples/agent-check/**, .github/workflows/example.yml]
+  pull_request:
+    paths: *paths
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: examples/agent-check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt pytest
+      - run: python agent_check.py
+      - run: python -m pytest -q
